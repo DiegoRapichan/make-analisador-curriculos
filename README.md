@@ -26,6 +26,12 @@ O fluxo recebe o e-mail, analisa o currículo com IA, classifica o candidato e r
 
 ---
 
+## ✨ URL Projeto
+
+https://us2.make.com/public/shared-scenario/3qIy8A9RTNa/integration-gmail-google-sheets
+
+---
+
 ## 🏗️ Arquitetura do fluxo
 
 ![Fluxo completo no Make](screenshots/ImagemFluxoCompleto.png)
