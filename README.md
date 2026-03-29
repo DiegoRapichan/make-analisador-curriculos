@@ -32,6 +32,12 @@ https://us2.make.com/public/shared-scenario/3qIy8A9RTNa/integration-gmail-google
 
 ---
 
+## 📧 Visualização
+
+![Fluxograma](screenshots/Fluxograma.png)
+
+--
+
 ## 🏗️ Arquitetura do fluxo
 
 ![Fluxo completo no Make](screenshots/ImagemFluxoCompleto.png)
