@@ -1,0 +1,37 @@
+PERFIL DA VAGA — SISTEMA DE TRIAGEM AUTOMÁTICA
+===============================================
+
+CARGO: Desenvolvedor Back-end Pleno
+EMPRESA: [Nome da empresa]
+MODALIDADE: Híbrido — 3x presencial por semana
+LOCAL: São Paulo, SP
+
+== REQUISITOS OBRIGATÓRIOS ==
+- Experiência mínima de 3 anos com desenvolvimento back-end
+- Conhecimento sólido em Java ou Python
+- Experiência com APIs REST
+- Banco de dados relacional (PostgreSQL ou MySQL)
+- Inglês técnico para leitura de documentação
+
+== REQUISITOS DESEJÁVEIS ==
+- Experiência com Docker e Kubernetes
+- Conhecimento em mensageria (RabbitMQ ou Kafka)
+- Experiência com metodologias ágeis (Scrum/Kanban)
+- Pós-graduação ou certificações na área
+
+== PERFIL COMPORTAMENTAL ESPERADO ==
+- Comunicação clara e objetiva
+- Proatividade e autonomia
+- Capacidade de trabalhar em equipe
+
+== CRITÉRIOS DE SCORE ==
+- Score 80–100: todos os requisitos obrigatórios + 2 ou mais desejáveis
+- Score 60–79:  todos os requisitos obrigatórios + até 1 desejável
+- Score 40–59:  maioria dos requisitos obrigatórios com lacunas pontuais
+- Score 0–39:   não atende os requisitos mínimos
+
+== CRITÉRIOS DE CLASSIFICAÇÃO ==
+- "aprovado":    score >= 70
+- "em_analise":  score entre 40 e 69
+- "rejeitado":   score < 40
+- "irrelevante": conteúdo recebido não é um currículo

@@ -1,0 +1,208 @@
+================================================================
+PROMPTS E TEMPLATES — TRIAGEM INTELIGENTE DE CANDIDATOS
+Projeto Make + Gemini | Diego Ferreira
+================================================================
+
+
+----------------------------------------------------------------
+MÓDULO ⑥ — GEMINI: PROMPT COMPLETO
+(Cole no campo "Prompt" do módulo Gemini no Make)
+----------------------------------------------------------------
+
+Você é um especialista em recrutamento e seleção. Sua tarefa é
+analisar o currículo recebido por e-mail e classificar o candidato
+com base no perfil da vaga abaixo.
+
+## PERFIL DA VAGA
+{{5.data}}
+
+## CURRÍCULO RECEBIDO (corpo do e-mail)
+{{1.text}}
+
+## INSTRUÇÕES
+Analise o currículo considerando:
+- Aderência às competências técnicas exigidas pela vaga
+- Nível de experiência versus o exigido
+- Formação acadêmica
+- Indícios de soft skills (clareza de escrita, organização do e-mail)
+
+## CLASSIFICAÇÕES POSSÍVEIS
+- "aprovado":    candidato claramente alinhado ao perfil (score >= 70)
+- "em_analise":  candidato com potencial mas com lacunas (score 40–69)
+- "rejeitado":   candidato fora do perfil mínimo (score < 40)
+- "irrelevante": conteúdo recebido não é um currículo
+                 (spam, e-mail errado, texto sem sentido, mensagem vazia)
+
+## RETORNO OBRIGATÓRIO
+Responda SOMENTE com um JSON válido.
+Sem texto adicional. Sem markdown. Sem backticks. Sem explicações.
+Exatamente neste formato:
+
+{
+  "classificacao": "aprovado",
+  "score": 82,
+  "nome_candidato": "Nome extraído do e-mail",
+  "pontos_positivos": "Resumo em 1 frase dos pontos fortes",
+  "pontos_negativos": "Resumo em 1 frase das lacunas encontradas",
+  "justificativa": "Explicação em até 2 linhas do motivo da classificação"
+}
+
+
+----------------------------------------------------------------
+MÓDULO ⑦ — TOOLS: SET VARIABLE (limpeza do JSON)
+(Cole no campo "Variable value" do módulo Set Variable)
+----------------------------------------------------------------
+
+{{replace(replace(6.text, "```json", ""), "```", "")}}
+
+Variável name: json_limpo
+(Use {{json_limpo}} no Parse JSON em vez de {{6.text}})
+
+
+----------------------------------------------------------------
+MÓDULO ⑧ — ROUTER: CONDIÇÕES DE CADA ROTA
+(Configure o Filter em cada saída do Router)
+----------------------------------------------------------------
+
+Rota 1 — Aprovado:
+  Campo:    {{7.classificacao}}
+  Operador: Equal to
+  Valor:    aprovado
+
+Rota 2 — Em análise:
+  Campo:    {{7.classificacao}}
+  Operador: Equal to
+  Valor:    em_analise
+
+Rota 3 — Rejeitado:
+  Campo:    {{7.classificacao}}
+  Operador: Equal to
+  Valor:    rejeitado
+
+Rota 4 — Irrelevante:
+  Campo:    {{7.classificacao}}
+  Operador: Equal to
+  Valor:    irrelevante
+  (Essa rota não tem módulos — o fluxo encerra aqui)
+
+
+----------------------------------------------------------------
+TEMPLATE DE E-MAIL — APROVADO
+(Cole no campo "Body" do Gmail Send na rota Aprovado)
+----------------------------------------------------------------
+
+Olá, {{7.nome_candidato}}.
+
+Recebemos seu currículo e ficamos muito interessados no seu perfil!
+
+Nossa equipe de recrutamento está analisando sua candidatura e
+entrará em contato em breve para os próximos passos do processo
+seletivo.
+
+Agradecemos o interesse em fazer parte do nosso time.
+
+Atenciosamente,
+Equipe de Recrutamento
+
+
+----------------------------------------------------------------
+TEMPLATE DE E-MAIL — EM ANÁLISE (candidato)
+(Cole no campo "Body" do Gmail Send — envio ao candidato)
+----------------------------------------------------------------
+
+Olá, {{7.nome_candidato}}.
+
+Recebemos seu currículo e ele está sendo avaliado pela nossa equipe.
+
+Retornaremos com um posicionamento em até 5 dias úteis.
+
+Agradecemos o interesse!
+
+Atenciosamente,
+Equipe de Recrutamento
+
+
+----------------------------------------------------------------
+TEMPLATE DE E-MAIL — EM ANÁLISE (RH interno — HITL)
+(Cole no campo "Body" do 2º Gmail Send na rota Em Análise)
+(No campo "To", coloque o e-mail do recrutador responsável)
+----------------------------------------------------------------
+
+[REVISÃO NECESSÁRIA — TRIAGEM AUTOMÁTICA]
+
+Um candidato foi classificado como EM ANÁLISE e precisa de revisão humana.
+
+CANDIDATO:       {{7.nome_candidato}}
+E-MAIL:          {{1.from}}
+SCORE:           {{7.score}}/100
+CLASSIFICAÇÃO:   Em análise
+
+PONTOS POSITIVOS:
+{{7.pontos_positivos}}
+
+PONTOS NEGATIVOS:
+{{7.pontos_negativos}}
+
+JUSTIFICATIVA DA IA:
+{{7.justificativa}}
+
+---
+Por favor, acesse a aba "Histórico" da planilha de triagem,
+localize este candidato e preencha a coluna "revisado_por_humano"
+com sua decisão final.
+
+Este e-mail foi gerado automaticamente pelo sistema de triagem.
+
+
+----------------------------------------------------------------
+TEMPLATE DE E-MAIL — REJEITADO
+(Cole no campo "Body" do Gmail Send na rota Rejeitado)
+----------------------------------------------------------------
+
+Olá, {{7.nome_candidato}}.
+
+Agradecemos muito o seu interesse em fazer parte do nosso time.
+
+Após análise cuidadosa do seu perfil, identificamos que no momento
+ele não está alinhado com as necessidades desta vaga específica.
+
+Manteremos seu contato em nosso banco de talentos para futuras
+oportunidades que possam ser mais adequadas ao seu perfil.
+
+Desejamos muito sucesso na sua jornada profissional!
+
+Atenciosamente,
+Equipe de Recrutamento
+
+
+----------------------------------------------------------------
+CONFIGURAÇÃO DO SHEETS — ADD ROW (mesma para todas as rotas)
+(Mapeie cada campo do Sheets com a variável correspondente)
+----------------------------------------------------------------
+
+Aba:               Histórico
+data_hora:         {{now}}
+nome_candidato:    {{7.nome_candidato}}
+email_remetente:   {{1.from}}
+classificacao:     {{7.classificacao}}
+score:             {{7.score}}
+pontos_positivos:  {{7.pontos_positivos}}
+pontos_negativos:  {{7.pontos_negativos}}
+justificativa:     {{7.justificativa}}
+resposta_enviada:  [cole aqui o mesmo texto do corpo do Gmail]
+revisado_por_humano: (deixar vazio — preenchido manualmente pelo RH)
+
+
+----------------------------------------------------------------
+ASSUNTOS DOS E-MAILS (campo "Subject" do Gmail Send)
+----------------------------------------------------------------
+
+Aprovado:    Recebemos sua candidatura — [Nome da empresa]
+Em análise:  Sua candidatura está em avaliação — [Nome da empresa]
+Rejeitado:   Retorno sobre sua candidatura — [Nome da empresa]
+HITL (RH):   [AÇÃO NECESSÁRIA] Candidato para revisão: {{7.nome_candidato}}
+
+
+================================================================
+FIM DO ARQUIVO
+================================================================
